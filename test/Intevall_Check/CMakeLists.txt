@@ -9,7 +9,7 @@ add_test(NAME TestVs3 COMMAND Test_IntervalMap 3)
 
 add_test(NAME TestVs4 COMMAND Test_IntervalMap 4)
 
-
+add_test(NAME TestVsAI COMMAND Test_IntervalMap 6)
 
 add_executable(Test_IntervalMapSPS Test_Version_Zyklus.cpp)
 

@@ -121,6 +121,9 @@ namespace PC
             case 4:
                 assignv4(keyBegin, keyEnd, std::forward<V_forward>(val));
                 break;
+            case 6:
+                assignvsAI(keyBegin, keyEnd, std::forward<V_forward>(val));
+                break;
             
             default:
                 if(Debugging) std::cout << "Nice try, the Assign doesnt exist" << std::endl;
@@ -869,6 +872,37 @@ namespace PC
 
                 if(m_map.size() == 1) m_map.clear();
             }
+        };
+
+        template<typename V_forward>
+        void assignvsAI(K const &keyBegin, K const &keyEnd, V_forward &&val)
+        {
+            auto itBegin = m_map.lower_bound(keyBegin);            // einzige O(log N)-Operation
+
+            auto itEnd = itBegin;                                  // erster Eintrag mit key >= keyEnd
+            while (itEnd != m_map.end() && itEnd->first < keyEnd) ++itEnd;
+
+            bool const needBegin = !((itBegin == m_map.begin() ? m_valBegin
+                                                            : std::prev(itBegin)->second) == val);
+            auto itHint = itBegin;
+
+            if (itEnd != m_map.end() && !(keyEnd < itEnd->first)) {
+                // Eintrag liegt genau bei keyEnd: überflüssig, wenn er val entspricht
+                if (itEnd->second == val) ++itEnd;
+            } else {
+                V const& valEnd = (itEnd == m_map.begin()) ? m_valBegin : std::prev(itEnd)->second;
+                if (!(valEnd == val)) {
+                    auto itNew = m_map.emplace_hint(itEnd, keyEnd, valEnd);
+                    if (itEnd == itBegin) itHint = itNew;          // sonst wäre der Hint falsch
+                    itEnd = itNew;
+                }
+            }
+
+            auto itFirstErase = itBegin;
+            if (needBegin)
+                itFirstErase = std::next(m_map.insert_or_assign(itHint, keyBegin, std::forward<V_forward>(val)));
+
+            m_map.erase(itFirstErase, itEnd);                      // amortisiert O(1) pro Aufruf
         };
 
         /*!
