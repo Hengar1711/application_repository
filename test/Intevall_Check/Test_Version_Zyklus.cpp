@@ -23,8 +23,10 @@
 
 using namespace SPS;
 
+bool counting = false;
+
 //-----------------------------------------------------Variables
-interval_map<int,char> Testmap('h');
+interval_map<int,char> Testmap('h', counting);
 std::map<std::size_t, int64_t> Diagnostig_Time;
 int Profiling = 0;
 

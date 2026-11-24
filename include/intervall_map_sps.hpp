@@ -50,6 +50,7 @@ namespace SPS
         std::map<K,V> m_map;
 
         bool Debugging = false;
+        bool &counting; 
 
         typedef std::pair<K,K> INTERVALLKEYS;
         typedef std::pair<INTERVALLKEYS,V> INTERVALL;
@@ -88,7 +89,7 @@ namespace SPS
             @param val Default Kontent
         */
         template<typename V_forward>
-        interval_map(V_forward &&val) : m_valBegin(std::forward<V_forward>(val)) {};
+        interval_map(V_forward &&val, bool &counting) : m_valBegin(std::forward<V_forward>(val)), counting(counting) {};
 
         /*!
             @brief Enqueues a new interval assignment request for deferred, non-blocking SPS execution.
@@ -493,6 +494,7 @@ namespace SPS
             EmplaceCurrentEnd = false;
             erased = false;
 
+            counting = false;
             assignqueue.pop();                              // Remove completed job from the queue
             workingstate = 0;                               // Return to initial state for subsequent jobs
         };
